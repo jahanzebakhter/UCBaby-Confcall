@@ -2,7 +2,7 @@
 >Caution: No error handling is implemented and there maybe some bugs, security issues and vulnerabilities.
 
 ## Technologies that are used in here
-
+ 
 
 <ul>
     <li><a href="https://webrtc.org/"> WebRTC</a></li>
@@ -13,13 +13,16 @@
 
 ### Feel free to contact me if any help is needed.
 <ul>
-    <li><a href="https://twitter.com/Heshantk">Twitter</a></li>
-    <li><a href="https://www.instagram.com/heshan_thenura/">Instagram</a></li>
-    <li><a href="https://www.linkedin.com/in/heshanthenura">LinkedIn</a></li>
+
 </ul>
 
 ## Instructions
-### 1. Open [https://localhost:8443/](https://localhost:8443) in browser. You can change port number as you wish by editing application.properties file
-### 2. Enter your ID and Press Connect Button
-### 3. Enter remote ID (ID of the person that you want to call) and Press Call Button
+### 1. Run with jvm arguments to provide port and default admin user and password. application.properties has place holders defined.
+	-Dport=8443 -Dapp.user=User -Dapp.password=CustomPass" 
+### 2. Open [https://localhost:8443/](https://localhost:8443/host) in browser. This is host computer
+### 3. Enter your ID and Press Connect Button
+### 4. Use another computer to access as a client to this application. https://hostComputerIP:8443/client. Use any clientd Id and PIN.
+### 5. Host will show the clients connected. Host can pick any client to connect to. 
+### 6. Call is initiated by the host. Clients only provide their connection / availability info. 
+
 >Caution: No error handling is implemented and there maybe some bugs, security issues and vulnerabilities. 

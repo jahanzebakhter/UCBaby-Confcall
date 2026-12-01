@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>UC Baby Remote Conf</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js" 
+    integrity="sha512-iKDtgDyTHjAitUDdLljGhenhPwrbBfqTKWO1mkhSFH3A7blITC9MhYon6SjnMhp4o0rADGw9yAC6EW4t5a4K3g==" 
+    crossorigin="anonymous" 
+    referrerpolicy="no-referrer">
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js" 
+    integrity="sha512-1QvjE7BtotQjkq8PxLeF6P46gEpBRXuskzIVgjFpekzFVF4yjRgrQvTG1MTOJ3yQgvTteKAcO7DSZI92+u/yZw==" 
+    crossorigin="anonymous" 
+    referrerpolicy="no-referrer">
+    </script>
+
+</head>
+
+<body style="background-color: LightPink;">
+<style>
+
+    
+    .videoRemote{
+        height: 700px;
+        background-color: black;
+		margin: auto;
+		width: 99%;
+		border: 3px solid RoyalBlue;
+		align-items: flex-start; 
+		vertical-align: top;
+}
+
+    .videoLocal{
+        height: 200px;
+        background-color:black;
+		margin: auto;
+		width: 95%;
+
+		border: 3px solid RoyalBlue;
+		align-items: left; 
+		vertical-align: top;
+    }
+    
+.control-container img{
+    height: 30px;
+    width: 30px;
+    background-color: Teal;
+	
+}
+
+
+    
+</style>
+
+
+<table>
+  <tbody>
+    <tr style="vertical-align: top">
+      <td align="left" style="width: 7%"><img  src="/icons/LOGO3D.png" style="width: 100%; height: auto;"/>
+      </td>
+      <td align="left"  style="width: 20%; vertical-align: top">
+	    
+				    
+		    <input type="text" name="localId" value = "HOST" id="localId" placeholder="Enter Your Initials" 
+		    style="vertical-align: top; background-color:Crimson; width: 320px"  maxlength="4"/>
+
+
+
+			<div align="left" style="vertical-align: top">
+			    <button id="connectBtn" style="vertical-align: top">Connect / Start Session</button>
+			    <button id="disconnectBtn" style="vertical-align: top" disabled>Disconnect / End Session</button>
+		    </div>
+      
+      </td>
+
+      <td align="left"  style="vertical-align: top">
+	    
+			<div align="left" style="vertical-align: top">
+
+					<select id="clientsJoinedAndWaiting" size="3" style="vertical-align: top; width: 100px; margin-left: 50px">
+					  <!-- additional options -->
+					</select>			    
+				    <button id="callBtn" disabled>Add Remote Client >></button>
+	
+					<span id="clientStatus" style="font-family: Verdana; background-color: Crimson;">No Call or Call Disconnected With The Client </span>
+					  <!--  <option value="apple">Apple</option> -->
+					  <!-- additional options -->
+					
+								    
+
+			</div>
+		
+		<!--  <fieldset></fieldset> -->
+
+      
+      </td>
+
+
+
+    </tr>
+  </tbody>
+</table>
+
+
+
+
+<table   style = " color:RoyalBlue; width:100%;" >
+  <tbody>
+    <tr style = "width:100%; text-align: left ; vertical-align: top">
+	    <td style = "width:80%; text-align:left">
+			<video id="remoteVideo" autoplay class="videoRemote"></video>
+		</td>
+
+	    <td style = "width:20%; text-align:center; vertical-align: top">
+			<video id="localVideo" autoplay muted class="videoLocal"></video> 
+			<div align="center" class="control-container" style="padding-top: 5px; ">
+		
+					<select id="videoSources" size="2" style="vertical-align: top; width: 150px" disabled>
+					  <!-- additional options -->
+					</select>			    
+
+			     <img id="switchVideo-btn" src="/icons/switchVideoSrc.png" style="margin-left: 5px; margin-right: 5px;"/>
+			     
+			     <img   id="camera-btn"  src="/icons/camera.png" style="margin-left: 5px; margin-right: 5px;"/>
+			
+			     <img id="mic-btn" src="/icons/mic.png" style="margin-left: 5px; margin-right: 5px;"/>
+		
+		    </div>
+
+			<div align="left" style="padding-left: 5px;">
+				<div style="font-size: 36px; padding-top: 2px;"><button style="font-size: 36px; padding-top: 2px;" id="increaseVideoSizeBtn" >+</button></div>
+				<div style="font-size: 36px; padding-top: 2px;"><button style="font-size: 36px; padding-top: 5px;" id="decreaseVideoSizeBtn" >-</button></div>
+
+				<div style="padding-top: 40px;">
+					<span style="font-family: Verdana; color: black; font-size: 12px;">Message Received: </span>
+					<div>
+					<textarea id="messageReceived" name="messageReceived" rows="4" cols="25" placeholder="Message Received" disabled></textarea>
+					</div>
+					
+				</div>
+
+
+				<div style="padding-top: 2px;">
+					<span style="font-family: Verdana; color: black; font-size: 12px;">Message To Send: </span>
+					<div>
+					<textarea id="messageToSend" name="messageToSend" rows="4" cols="25" placeholder="Message To Send"></textarea>
+					</div>
+
+				</div>
+				<div style="padding-top: 2px;">
+
+					<button id="sendTextMessage">Send Message</button>
+				</div>
+
+		    </div>
+
+
+
+			
+		</td>
+	</tr>
+  </tbody>
+</table>
+
+
+
+
+
+<p>
+
+
+</p>
+
+	
+<hr style="height:10px;border-width:0;background-color:RoyalBlue">
+ 
+<hr style="height:8px;border-width:0;background-color: RoyalBlue">
+
+<hr style="height:6px;border-width:0;background-color:RoyalBlue">
+
+<hr style="height:4px;border-width:0;background-color:RoyalBlue">
+
+<hr style="height:2px;border-width:0;background-color:RoyalBlue">
+
+
+
+
+<dialog id="alreadyConnectedDialogBox">
+  <p>Host does not accept Video Call. Only initiates it.</p>
+  <button id="closeAlreadyConnectedDialogBoxBtn">Close</button>
+</dialog>
+
+
+<script th:src="@{index-host.js}"></script>
+</body>
+</html>

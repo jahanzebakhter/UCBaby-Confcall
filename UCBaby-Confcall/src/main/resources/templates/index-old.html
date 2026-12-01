@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>UC Baby Remote Conf</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js" 
+    integrity="sha512-iKDtgDyTHjAitUDdLljGhenhPwrbBfqTKWO1mkhSFH3A7blITC9MhYon6SjnMhp4o0rADGw9yAC6EW4t5a4K3g==" 
+    crossorigin="anonymous" 
+    referrerpolicy="no-referrer">
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js" 
+    integrity="sha512-1QvjE7BtotQjkq8PxLeF6P46gEpBRXuskzIVgjFpekzFVF4yjRgrQvTG1MTOJ3yQgvTteKAcO7DSZI92+u/yZw==" 
+    crossorigin="anonymous" 
+    referrerpolicy="no-referrer">
+    </script>
+
+
+
+</head>
+
+
+<body>
+<style>
+
+    
+    .videoRemote{
+        height: 500px;
+        background-color: black;
+		margin: auto;
+		width: 80%;
+		border: 3px solid #73AD21;
+		padding: 10px;
+		align: left;
+}
+
+    .videoLocal{
+        height: 200px;
+        background-color:black;
+		margin: auto;
+		width: 10%;
+		border: 3px solid #73AD21;
+		padding: 10px;
+		align: right;
+    }
+    
+.control-container img{
+    height: 30px;
+    width: 30px;
+    align: right;
+    background-color: green;
+}
+
+
+    
+</style>
+<h1 align=center >            <img id="switchVideo-btn" src="/icons/LOGO3D.psd" /></h1>
+<fieldset>
+    <input type="text" name="localId" id="localId" placeholder="Enter Your ID">
+    <button id="connectBtn">Connect</button>
+    <button id="disconnectBtn">Disconnect</button>
+</fieldset>
+<fieldset>
+    <input type="text" name="remoteId" id="remoteId" placeholder="Enter Remote ID">
+    <button id="callBtn">call</button>
+</fieldset>
+
+
+<p >  <video id="remoteVideo" autoplay class="videoRemote"></video>  
+<video id="localVideo" autoplay muted class="videoLocal"></video> </p>
+
+
+<p ><hr style="height:5px;border-width:0;color:black;background-color:black">
+ </p>
+<p > <hr style="height:5px;border-width:0;color:black;background-color:black">
+</p>
+
+       <div align="right" class="control-container" >
+
+            <img id="switchVideo-btn" src="/icons/switchVideoSrc.png" />
+            
+            <img   id="camera-btn"  src="/icons/camera.png" />
+
+            <img id="mic-btn" src="/icons/mic.png" />
+
+
+        </div>
+
+
+<button id="testConnection">Test Connection</button>
+<button id="getSubscribedUsersBtn">Subscribed Users</button>
+<button id="sendTextMessage">Send Message</button>
+
+
+
+<p>
+<textarea id="messageReceived" name="messageReceived" rows="4" cols="50">
+Receive.
+</textarea>
+
+<textarea id="messageToSend" name="messageToSend" rows="4" cols="50">
+Send
+</textarea>
+</p>
+
+<p ><hr style="height:5px;border-width:0;color:black;background-color:black">
+ </p>
+<p > <hr style="height:5px;border-width:0;color:black;background-color:black">
+</p>
+
+<button id="switchVideoSrcBtn">Switch Video Source</button>
+
+
+<dialog id="alreadyConnectedDialogBox">
+  <p>Another call is being received. Please Disconnect First.</p>
+  <button id="closeAlreadyConnectedDialogBoxBtn">Close</button>
+</dialog>
+
+
+<script th:src="@{index.js}"></script>
+</body>
+</html>

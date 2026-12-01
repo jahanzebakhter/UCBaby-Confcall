@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WebRTC Test</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js" integrity="sha512-iKDtgDyTHjAitUDdLljGhenhPwrbBfqTKWO1mkhSFH3A7blITC9MhYon6SjnMhp4o0rADGw9yAC6EW4t5a4K3g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js" integrity="sha512-1QvjE7BtotQjkq8PxLeF6P46gEpBRXuskzIVgjFpekzFVF4yjRgrQvTG1MTOJ3yQgvTteKAcO7DSZI92+u/yZw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+	<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+</head>
+<body>
+<style>
+    .videoLocal{
+		size: 10%;
+        background-color:black;
+		margin: auto;
+		border: 3px solid #73AD21;
+		padding: 10px;
+		align: right;
+    }
+    
+    .videoRemote{
+        height: 200px;
+        background-color: black;
+		margin: auto;
+		width: 100%;
+		border: 3px solid #73AD21;
+		padding: 10px;
+		align: right;
+}    
+</style>
+<h1 align=center >UC Baby Remote 2</h1>
+<fieldset>
+    <input type="text" name="localId" id="localId" placeholder="Enter Your ID">
+    <button id="connectBtn">Connect</button>
+</fieldset>
+<fieldset>
+    <input type="text" name="remoteId" id="remoteId" placeholder="Enter Remote ID">
+    <button id="callBtn">call</button>
+</fieldset>
+<p >  <video id="remoteVideo" autoplay class="videoRemote"></video>  </p>
+<p  align=right><video id="localVideo" autoplay muted class="videoLocal"></video> </p>
+
+<button id="testConnection">Test Connection</button>
+<script th:src="@{index2.js}"></script>
+</body>
+</html>

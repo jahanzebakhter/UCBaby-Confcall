@@ -19,7 +19,7 @@
 ## Instructions
 ### 1. Run with jvm arguments to provide port and default admin user and password. application.properties has place holders defined.
 	-Dport=8443 -Dapp.user=User -Dapp.password=CustomPass" 
-### 2. Open [https://localhost:8443/](https://localhost:8443/host) in browser. This is host computer
+### 2. Open https://localhost:8443/host in browser. This is host computer.
 ### 3. Enter your ID and Press Connect Button
 ### 4. Use another computer to access as a client to this application. https://hostComputerIP:8443/client. Use any clientd Id and PIN.
 ### 5. Host will show the clients connected. Host can pick any client to connect to. 

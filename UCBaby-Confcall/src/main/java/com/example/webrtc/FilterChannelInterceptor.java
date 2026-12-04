@@ -154,6 +154,56 @@ class FilterChannelInterceptor implements ChannelInterceptor
             	
             	}
         
+
+        
+        
+        // if c is subscribing send all the existing non Host Client List
+        // only if the host is subscribing to the public message for listening to 
+        //client Joining
+        if (StompCommand.SUBSCRIBE.equals(headerAccessor.getCommand())  && 
+        		
+        		// send only if the other party which is attempting to subscribe is a client and not a host 
+        		! ("HOST".equalsIgnoreCase( users.getUserMap().get(sessionId).toString() ) ) &&
+        		
+        		// send only if the other party is subscribing to listen to Host being present
+        		headerAccessor.getDestination().startsWith("/topic/public/hostJoin") )
+        {
+            	
+            		//users.getUserMap().put(sessionId, nativeHeaderAttributesClientId.get(0));
+            	
+            	users.getUserMap().entrySet().stream()
+
+            	.filter(entry -> {
+        		
+            		// only if the entry in the user map is of type HOST then inform the joining client of the Host
+        		return ( entry.getValue().equalsIgnoreCase("HOST") );
+        	
+            	}  )
+            	
+            	
+                   .map(entry -> { 
+                   	
+                       var chatMessage =  ChatMessage.builder()
+                       		.type(MessageType.JOIN)
+                               .sender(entry.getValue() )
+                               .build();
+
+                       	
+                       //avoid circular dependency
+                       SimpMessageSendingOperations messagingTemplate = 
+                    		   applicationContext.getBean(SimpMessageSendingOperations .class);
+                       
+                       
+                        messagingTemplate.convertAndSend("/topic/public/hostJoin", chatMessage);                   	
+                        
+                	   	return entry.getKey() + "=" + entry.getValue() ;
+                   
+                   })
+                   	
+                   	.toList();  
+            	
+            	
+            	}        
         
 
 		

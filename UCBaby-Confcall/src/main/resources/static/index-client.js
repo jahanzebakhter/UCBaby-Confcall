@@ -30,6 +30,45 @@ const decreaseVideoSizeBtn = document.getElementById("decreaseVideoSizeBtn");
 
 const clientStatus = document.getElementById("clientStatus");
 
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+
+
+let topicCall ;
+let topicOffer ;
+let topicAnswer ;
+let topicCandidate ;
+let queueHostJoin;
+let queueHostLeave;
+
+let queueMessage;
+
+
+let socket; 
+let localStream;
+//let remoteStream;
+let localPeer;
+let remoteID;
+let localID = "";
+let stompClient;
+
+
+
+let x=0;
+
+
+
+
+// Trigger the browser warning if there are unsaved changes
+window.addEventListener('beforeunload', (event) => {
+	if (stompClient && stompClient.connected) {
+    event.preventDefault();
+    // Required for legacy browser support
+    event.returnValue = ''; 
+  }
+});
+
+
 
 localIdInp.addEventListener('input', (e) => {
   // Replaces anything that is NOT a letter or number with an empty string
@@ -43,23 +82,10 @@ pin.addEventListener('input', (e) => {
 
 
 
-let topicCall ;
-let topicOffer ;
-let topicAnswer ;
-let topicCandidate ;
-let queueClientJoin;
-let queueMessage;
 
 
-let socket; 
-let localStream;
-let remoteStream;
-let localPeer;
-let remoteID;
-let localID = "";
-let stompClient;
 
-let x=0;
+
 
 // ICE Server Configurations
 const iceServers = {
@@ -74,11 +100,37 @@ closeAlreadyConnectedDialogBoxBtn.addEventListener("click", () => {
 
 
 
+
+
+
+
+
+
+function playBeep(frequency = 440, duration = 200, volume = 0.5) {
+  const oscillator = audioCtx.createOscillator();
+  const gainNode = audioCtx.createGain();
+
+  oscillator.type = "sine"; // Options: "sine", "square", "sawtooth", "triangle"
+  oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+
+  gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
+
+  oscillator.connect(gainNode);
+  gainNode.connect(audioCtx.destination);
+
+  oscillator.start();
+  oscillator.stop(audioCtx.currentTime + duration / 1000);
+}
+
+
+
+
+
+
 	
 	
 	function resetCleanup()	
 	{ 
-		//localIdInp.style.backgroundColor = "Crimson";
 		disconnectBtn.disabled = true;
 		connectBtn.disabled = false;
 
@@ -91,53 +143,77 @@ closeAlreadyConnectedDialogBoxBtn.addEventListener("click", () => {
 	
 	
 	
-	disconnectBtn.onclick = disconnect ;
+
+	disconnectBtn.onclick = () =>  {
+		disconnect ();
+
+		hostStatus.textContent = "Host Status: Disconnected " ;
+		hostStatus.style.backgroundColor = "Crimson";
+
+		
+		playBeep(520, 150);			
+
+		
+		};
 	
-	function disconnect ()	
+	
+	
+		
+	 function disconnect ()	
 	{ 
 		//var socket = new SockJS('/websocket', {debug: false});
 		//stompClient = Stomp.over(socket);
-	
+
+		
+			
 		if (remoteID){
 			remoteID = null;
 		}
 		
 		
-		if (queueClientJoin){
-				queueClientJoin.unsubscribe() ;
-				queueClientJoin =null;
+		if (queueHostJoin){
+				 queueHostJoin.unsubscribe() ;
+				queueHostJoin =null;
 			}
 
+
+
+		if (queueHostLeave){
+				 queueHostLeave.unsubscribe() ;
+				queueHostLeave =null;
+			}
+
+			
 		if (queueMessage){
-				queueMessage.unsubscribe() ;
+				 queueMessage.unsubscribe() ;
 				queueMessage =null;
 			}
 			
 	
 		if (topicCall){
-				topicCall.unsubscribe() ;
+				 topicCall.unsubscribe() ;
 				topicCall =null;
 			}
 
 		if (topicOffer){
-			topicOffer.unsubscribe() ;
+			 topicOffer.unsubscribe() ;
 			topicOffer =null;
 			}
 
 		if (topicAnswer){
-			topicAnswer.unsubscribe() ;
+			 topicAnswer.unsubscribe() ;
 			topicAnswer =null;
 			}
 
 		if (topicCandidate){
-			topicCandidate.unsubscribe() ;
+			 topicCandidate.unsubscribe() ;
 			topicCandidate =null;
 			}
 	
 	
 		if (stompClient){
 			//stompClient.close();
-			stompClient.disconnect(
+			 stompClient.disconnect(
 				
 				() =>
 
@@ -152,7 +228,7 @@ closeAlreadyConnectedDialogBoxBtn.addEventListener("click", () => {
 		
 		 	}
 
-		document.cookie = "session_id=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+		//document.cookie = "session_id=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
 		
 		
 			
@@ -160,7 +236,7 @@ closeAlreadyConnectedDialogBoxBtn.addEventListener("click", () => {
 	
 		   // Close if it is open or still connecting
 		   if (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING) {
-		     socket.close(1000, "Resetting connection"); // 1000 = Normal Closure
+		      socket.close(1000, "Resetting connection"); // 1000 = Normal Closure
 		   }
 		  
 		 }	
@@ -183,7 +259,7 @@ closeAlreadyConnectedDialogBoxBtn.addEventListener("click", () => {
 			     }
 			   });
 		
-			   localPeer.close();
+			    localPeer.close();
 			   localPeer = null;
 			}
 	
@@ -207,7 +283,7 @@ connectBtn.onclick = () => {
 		
 	
 	
-	disconnect();
+	 disconnect();
 		
 	// Connect to Websocket Server
     socket = new SockJS('/websocket', 
@@ -237,7 +313,56 @@ connectBtn.onclick = () => {
 	    	console.log("Frame is: " + frame);
 			
 			
+
 			
+			
+			
+			
+
+						
+			//***********************************************************************************************************************************************************************/ 
+
+
+			// Host Join Event
+			queueHostJoin = stompClient.subscribe('/topic/public/hostJoin', function (message) {
+			    console.log('Received: ' + message.body);
+				let json = JSON.parse(message.body);
+				console.log(json['sender']);
+
+					
+				hostStatus.textContent = "Host Status: Connected" ;
+				hostStatus.style.backgroundColor = "Teal";
+
+
+			});
+
+			
+			
+			
+						
+			//***********************************************************************************************************************************************************************/ 
+
+
+			// Host Leave Event
+			queueHostLeave = stompClient.subscribe('/topic/public/hostLeave', function (message) {
+			    console.log('Received: ' + message.body);
+				let json = JSON.parse(message.body);
+				console.log(json['sender']);
+
+					
+				hostStatus.textContent = "Host Status: Disconnected (Please Resubmit Connection Request As Host Disconnected)" ;
+				hostStatus.style.backgroundColor = "Crimson";
+				
+				disconnect();
+
+
+			});
+
+			
+			
+			
+			
+						
 			//***********************************************************************************************************************************************************************/ 
 		
 		  				
@@ -355,6 +480,7 @@ connectBtn.onclick = () => {
 				clientStatus.innerHTML = "Status: Connected.";
 				clientStatus.style.backgroundColor = "Teal";
 
+				playBeep(2080, 150);			
 				
 	        });
 	
@@ -375,12 +501,15 @@ connectBtn.onclick = () => {
 
 		disconnectBtn.disabled = false;
 		connectBtn.disabled = true;
-		//localIdInp.style.backgroundColor = "Teal";
+		
 
-		clientStatus.innerHTML = "Status: Request Sent (" + localID + ") Awating Host.";
+		clientStatus.innerHTML = "Status: Connection Request Sent (" + localID + ") Awating Host.";
 		clientStatus.style.backgroundColor = "Yellow";
 						
-    }
+		playBeep(1040, 150);			
+
+	
+	}
 
 
 /*

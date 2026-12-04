@@ -58,8 +58,14 @@ public class WebSocketEventListener {
                     .build();
             
             
-            
-            messagingTemplate.convertAndSend("/topic/public/clientJoin", chatMessage);       
+            	// if the client is joining, not the host then send the client Join message to the Host
+            if (! "HOST".equalsIgnoreCase(nativeHeaderAttributesClientId.get(0)))
+            	messagingTemplate.convertAndSend("/topic/public/clientJoin", chatMessage);       
+            else
+            	// otherwise send the Host Join message to the client
+            	messagingTemplate.convertAndSend("/topic/public/hostJoin", chatMessage);       
+           	
+        
         }
         
     	       
@@ -83,7 +89,7 @@ public class WebSocketEventListener {
         String sessionId = headerAccessor.getSessionId();
         
         
-    	logger.info("user session disconnected session: " + sessionId);
+    	logger.info("user session disconnected with Header Accessor: " + headerAccessor);
        
         if (sessionId != null) {
   
@@ -92,14 +98,33 @@ public class WebSocketEventListener {
                     .sender(users.getUserMap().get(sessionId))
                     .build();
             
-            users.getUserMap().remove(sessionId)  ;
             
-            messagingTemplate.convertAndSend("/topic/public/clientLeave", chatMessage);
+        	// if the client is leaving, not the host, then send the client Leave message to the Host
+
+            
+            if (! "HOST".equalsIgnoreCase(users.getUserMap().get(sessionId)))
+            {
+            	messagingTemplate.convertAndSend("/topic/public/clientLeave", chatMessage);
+            	logger.info("Sending Client Leave Event: " + chatMessage);
+
+            }
+            
+            else
+            {
+            	// Otherwise send the Host leave message to the client
+            	messagingTemplate.convertAndSend("/topic/public/hostLeave", chatMessage);
+        	
+            	logger.info("Sending Host Leave Event: " + chatMessage);
+        
+            }
+
+            users.getUserMap().remove(sessionId)  ;
+        
+        
         }
-    }
     
 
-
+    }
     
     /*
      * 

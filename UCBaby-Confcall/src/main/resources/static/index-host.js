@@ -30,13 +30,7 @@ const decreaseVideoSizeBtn = document.getElementById("decreaseVideoSizeBtn");
 const clientsJoinedAndWaiting = document.getElementById("clientsJoinedAndWaiting");
 const clientStatus = document.getElementById("clientStatus");
 
-
-
-
-localIdInp.addEventListener('input', (e) => {
-  // Replaces anything that is NOT a letter or number with an empty string
-  e.target.value = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
-});
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
 
 let topicCall ;
@@ -72,7 +66,46 @@ closeAlreadyConnectedDialogBoxBtn.addEventListener("click", () => {
 
 
 	
+
+// Trigger the browser warning if there are unsaved changes
+window.addEventListener('beforeunload', (event) => {
+  if (stompClient && stompClient.connected) {
+    event.preventDefault();
+    // Required for legacy browser support
+    event.returnValue = ''; 
+  }
+});
+
+
+
+
+localIdInp.addEventListener('input', (e) => {
+  // Replaces anything that is NOT a letter or number with an empty string
+  e.target.value = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
+});
+
 	
+
+
+
+function playBeep(frequency = 440, duration = 200, volume = 0.5) {
+  const oscillator = audioCtx.createOscillator();
+  const gainNode = audioCtx.createGain();
+
+  oscillator.type = "sine"; // Options: "sine", "square", "sawtooth", "triangle"
+  oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+
+  gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
+
+  oscillator.connect(gainNode);
+  gainNode.connect(audioCtx.destination);
+
+  oscillator.start();
+  oscillator.stop(audioCtx.currentTime + duration / 1000);
+}
+
+
+
 	
 	function resetCleanup()	
 	{ 
@@ -98,11 +131,15 @@ closeAlreadyConnectedDialogBoxBtn.addEventListener("click", () => {
 	
 	
 	
-	disconnectBtn.onclick = disconnect ;
+	disconnectBtn.onclick = () =>  {
+		disconnect ();
+		playBeep(520, 150);			
+
+		};
 	
 	
 	
-	function disconnect ()	
+	 function disconnect ()	
 	{ 
 		//var socket = new SockJS('/websocket', {debug: false});
 		//stompClient = Stomp.over(socket);
@@ -113,47 +150,47 @@ closeAlreadyConnectedDialogBoxBtn.addEventListener("click", () => {
 		
 		
 		if (queueClientJoin){
-				queueClientJoin.unsubscribe() ;
+				 queueClientJoin.unsubscribe() ;
 				queueClientJoin =null;
 			}
 
 		if (queueClientLeave){
-				queueClientLeave.unsubscribe() ;
+				 queueClientLeave.unsubscribe() ;
 				queueClientLeave =null;
 			}
 
 		
 			
 		if (queueMessage){
-				queueMessage.unsubscribe() ;
+				 queueMessage.unsubscribe() ;
 				queueMessage =null;
 			}
 			
 	
 		if (topicCall){
-				topicCall.unsubscribe() ;
+				 topicCall.unsubscribe() ;
 				topicCall =null;
 			}
 
 		if (topicOffer){
-			topicOffer.unsubscribe() ;
+			 topicOffer.unsubscribe() ;
 			topicOffer =null;
 			}
 
 		if (topicAnswer){
-			topicAnswer.unsubscribe() ;
+			 topicAnswer.unsubscribe() ;
 			topicAnswer =null;
 			}
 
 		if (topicCandidate){
-			topicCandidate.unsubscribe() ;
+			 topicCandidate.unsubscribe() ;
 			topicCandidate =null;
 			}
 	
 	
 		if (stompClient){
 			//stompClient.close();
-			stompClient.disconnect(
+			 stompClient.disconnect(
 				
 				() =>
 
@@ -176,7 +213,7 @@ closeAlreadyConnectedDialogBoxBtn.addEventListener("click", () => {
 	
 		   // Close if it is open or still connecting
 		   if (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING) {
-		     socket.close(1000, "Resetting connection"); // 1000 = Normal Closure
+		      socket.close(1000, "Resetting connection"); // 1000 = Normal Closure
 		   }
 		  
 		 }	
@@ -199,7 +236,7 @@ closeAlreadyConnectedDialogBoxBtn.addEventListener("click", () => {
 			     }
 			   });
 		
-			   localPeer.close();
+			    localPeer.close();
 			   localPeer = null;
 			}
 	
@@ -211,14 +248,15 @@ closeAlreadyConnectedDialogBoxBtn.addEventListener("click", () => {
 	
 	
 			
-connectBtn.onclick = () => {
+connectBtn.onclick =  () => {
 
-	disconnect();
+	 disconnect();
 		
 	// Connect to Websocket Server
     socket = new SockJS('/websocket', 
 		{debug: false}	
 	
+
 	);
 
 	
@@ -296,9 +334,10 @@ connectBtn.onclick = () => {
 				}
 			
 				if (clientStatus.textContent.includes(remoteID))
-					
+					{
 					clientStatus.textContent = "No Call or Call Disconnected With The Client " ;
 					clientStatus.style.backgroundColor = "Crimson";
+					}
 					
 			
 			
@@ -408,14 +447,18 @@ connectBtn.onclick = () => {
 	                        label: event.candidate.sdpMLineIndex,
 	                        id: event.candidate.candidate,
 	                    }
-	                    console.log("Sending Candidate")
-	                    console.log(candidate)
-	                    stompClient.send("/app/candidate", {}, JSON.stringify({
+						
+	                    console.log("Sending Candidate");
+	                    console.log(candidate);
+	                    
+						stompClient.send("/app/candidate", {}, JSON.stringify({
 	                        "toUser": remoteID,
 	                        "fromUser": localID,
 	                        "candidate": candidate,
-							"typeOfCall": "offer"							
-	                    }))
+							"typeOfCall": 'offer'							
+	                    }));
+						
+						
 	                }
 	            }
 	
@@ -453,17 +496,23 @@ connectBtn.onclick = () => {
 	
 			
 			//***********************************************************************************************************************************************************************/ 
-			
+				
+			/*
 			
 	        	topicAnswer  = stompClient.subscribe('/user/' + localID+ "/topic/answer", (answer) => {
 	            console.log("Answer Came")
 	            var o = JSON.parse(answer.body)["answer"]
 	            console.log(o)
 	            localPeer.setRemoteDescription(new RTCSessionDescription(o))
+				
+				
+				
 	
 	        });
-	
+			*/
+
 			
+						
 			//***********************************************************************************************************************************************************************/ 
 			
 			
@@ -477,7 +526,16 @@ connectBtn.onclick = () => {
 	                sdpMLineIndex: o["label"],
 	                candidate: o["id"],
 	            })
-	            localPeer.addIceCandidate(iceCandidate)
+	            localPeer.addIceCandidate(iceCandidate);
+				
+				clientStatus.textContent = "Connected: to " + remoteID;
+				clientStatus.style.backgroundColor = "Teal";
+
+				callBtn.disabled = true;
+
+				playBeep(2080, 150);			
+				
+				
 	        });
 	
 			//***********************************************************************************************************************************************************************/ 
@@ -499,7 +557,11 @@ connectBtn.onclick = () => {
 		connectBtn.disabled = true;
 		localIdInp.style.backgroundColor = "Teal";
 				
-    }
+		playBeep(1040, 150);			
+
+	
+	
+	}
 
 	
 	
@@ -524,10 +586,6 @@ callBtn.onclick = () => {
 			//}
 			
 			
-			clientStatus.textContent = "Connected: to " + remoteID;
-			clientStatus.style.backgroundColor = "Teal";
-			
-			callBtn.disabled = true;			
 						
 		}
 }
